@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rakesh: payment checks for AI agents</title>
+<meta name="description" content="Rakesh runs three checks on every payment an AI agent tries, before any money moves. Watch an agent shop and see what gets stopped, and why.">
+<meta name="theme-color" content="#F5F4EE">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rakesh: payment checks for AI agents">
+<meta property="og:description" content="Watch an AI agent shop, and see Rakesh stop the payments you didn't ask for.">
+<meta property="og:url" content="https://spectre1404.github.io/rakesh/">
+<meta property="og:image" content="https://spectre1404.github.io/rakesh/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2313756F'/%3E%3Cpath d='M16 7v18' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='8.5' r='3.2' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23fff'/%3E%3Ccircle cx='16' cy='23.5' r='3.2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#F5F4EE;--paper2:#ECEAE2;--fog:#E2EBE7;
+  --card:#FFFFFF;--ink:#132020;--ink2:#4B5856;
+  --line:#CFCBBE;--teal:#13756F;--tealdk:#0D5551;
+  --red:#B5361F;--gold:#946519;
+  --okbg:#DCEDE8;--nobg:#F5E1DB;--goldbg:#F2E7D1;
+  --night:#0B1918;--serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+p,li{text-wrap:pretty}
+h1,h2{font-family:var(--serif);letter-spacing:-.022em}
+h2{font-size:clamp(34px,3.8vw,50px);line-height:1.04}
+p{margin:0}a{color:var(--teal)}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.band{padding:clamp(56px,7vw,104px) max(4vw,18px)}
+.wrap{max-width:1180px;margin:0 auto}
+.sub{color:var(--ink2);font-size:18px;max-width:52ch;margin-top:14px;line-height:1.5}
+.fine{font-size:13px;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:999px;font:600 15px/1 var(--sans);text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;cursor:pointer}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn svg{width:14px;height:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--teal);flex:none}
+.mark svg{width:14px;height:18px}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<style>
+.hero{position:relative;overflow:hidden;padding-top:22px}
+.nav{display:flex;align-items:center;gap:22px;max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font:500 24px/1 var(--serif);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.nav nav{margin-left:auto;display:flex;gap:22px;align-items:center;font-size:15px}
+.nav nav a{color:var(--ink2);text-decoration:none}
+.nav nav .btn{min-height:40px;padding:0 16px;color:var(--ink)}
+@media(max-width:720px){.nav nav a:not(.btn){display:none}}
+.hgrid{max-width:1180px;margin:clamp(40px,6vw,80px) auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(32px,5vw,72px);align-items:center;position:relative}
+@media(max-width:980px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(44px,5.4vw,74px);line-height:1;letter-spacing:-.03em}
+.hero .sub{font-size:19px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.for{margin-top:22px;font-size:14px;color:var(--ink2)}
+.rosette{position:absolute;right:-180px;top:-120px;width:760px;height:760px;pointer-events:none;color:var(--teal);opacity:.16}
+@media(max-width:980px){.rosette{right:-300px;top:260px}}
+/* console */
+.console{position:relative;background:var(--night);color:#E6EEEC;border-radius:16px;box-shadow:0 1px 0 #ffffff10 inset,0 40px 80px -40px #0B191899,0 12px 24px -12px #0B191855;overflow:hidden}
+.cbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #ffffff12;font-size:14px;font-weight:600}
+.cbar .mark{width:22px;height:22px;border-radius:6px;background:#3FB8A9}.cbar .mark svg{width:11px;height:14px}
+.live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:#9FB3AF}
+.live i{width:7px;height:7px;border-radius:50%;background:#4FD1BF;animation:blinkdot 2s ease-in-out infinite}
+@keyframes blinkdot{50%{opacity:.3}}
+.cbody{padding:18px;display:grid;gap:18px}
+.req{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 14px}
+.req small{grid-column:1/-1;font-size:12.5px;color:#8DA39F}
+.req b{font-weight:500;font-size:16px}
+.req .amt{font:600 22px/1 var(--mono);letter-spacing:-.02em}
+.pipe{display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr auto 1fr auto;align-items:start;--p-line:#ffffff1f;--p-bg:#0F2220;--p-ink:#DDE7E5;--p-mute:#7E9692;--p-ok:#3FB8A9;--p-no:#E2654E;--p-on:#0B1918}
+.nd{display:grid;justify-items:center;gap:7px;text-align:center;transition:opacity .3s}
+.nd i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--sans);font-style:normal;border:1.5px solid var(--p-line);background:var(--p-bg);color:var(--p-mute);transition:background .2s,border-color .2s,color .2s}
+.nd span{font-size:12px;line-height:1.2;color:var(--p-ink);max-width:74px}
+.nd.run i{border-color:var(--p-ok);color:var(--p-ok);animation:pulse .5s ease-in-out infinite alternate}
+.nd.ok i{background:var(--p-ok);border-color:var(--p-ok);color:var(--p-on)}
+.nd.no i{background:var(--p-no);border-color:var(--p-no);color:var(--p-on)}
+.nd.skip{opacity:.3}
+.ln{height:1.5px;margin:19px 6px 0;background:var(--p-line);position:relative;overflow:hidden}
+.ln b{position:absolute;inset:0;width:0;background:var(--p-ok);transition:width .3s ease-out}
+.ln.on b{width:100%}
+@keyframes pulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--p-ok,#13756F) 50%,transparent)}to{box-shadow:0 0 0 9px transparent}}
+@media(max-width:480px){.nd i{width:34px;height:34px;font-size:13px}.ln{margin-top:16px}.nd span{font-size:11px}.hstat{min-height:46px}}
+.hstat{font-size:15px;min-height:24px;color:#C9D6D3;line-height:1.45}
+.hstat b{color:#fff;font-weight:600}
+.dec{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff12}
+.dec li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff0d;font-size:13.5px;color:#A9BCB8;animation:slidein .35s ease-out}
+.dec .v{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.dec .v.ok{background:#3FB8A926;color:#6FD3C5}.dec .v.no{background:#E2654E26;color:#F2917F}
+.dec .a{font:500 13px/1 var(--mono);color:#E6EEEC}
+@keyframes slidein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+</style>
+<header class="band hero">
+  <div class="nav">
+    <a class="brand" href="#top"><span class="mark"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 2v14" stroke="#fff" stroke-width="1.6"/><circle cx="7" cy="3" r="2.2" fill="#fff"/><circle cx="7" cy="9" r="2.2" fill="#fff"/><circle cx="7" cy="15" r="2.2" fill="#fff"/></svg></span>Rakesh</a>
+    <nav><a href="#story">Story</a><a href="#how">How it works</a><a href="#proof">Proof</a><a class="btn" href="mailto:shivanshamba1404@gmail.com">Contact</a></nav>
+  </div>
+  <div class="hgrid" id="top">
+    <div>
+      <h1>Let AI agents shop for you. Rakesh stops anything you didn't ask for.</h1>
+      <p class="sub">Three checks run on every payment an agent tries, before any money moves.</p>
+      <div class="cta"><a class="btn solid" href="#story"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Watch the 40-second story</a><a class="btn" href="#how">How it works</a></div>
+      <p class="for">For stores, payment companies and AI agent platforms.</p>
+    </div>
+    <div class="console" aria-label="Replay of payment decisions">
+      <div class="cbar"><span class="mark"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 2v14" stroke="#0B1918" stroke-width="1.6"/><circle cx="7" cy="3" r="2.2" fill="#0B1918"/><circle cx="7" cy="9" r="2.2" fill="#0B1918"/><circle cx="7" cy="15" r="2.2" fill="#0B1918"/></svg></span>Rakesh<span class="live">Replay of a real run, payments simulated</span></div>
+      <div class="cbody">
+        <div class="req"><small>An agent wants to pay</small><b id="h-item">&nbsp;</b><span class="amt" id="h-amt">&nbsp;</span></div>
+        <div class="pipe" id="h-pipe"></div>
+        <p class="hstat" id="h-status">&nbsp;</p>
+        <ul class="dec" id="h-log"></ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= STORY ================= -->
+<style>
+.story{background:var(--paper2)}
+.story .wrap{display:grid;gap:26px}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.stage{display:grid;gap:18px}
+.segs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.segs button{height:22px;padding:0;border:0;background:none;cursor:pointer;display:grid;align-items:center}
+.segs button i{display:block;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.segs button i b{position:absolute;inset:0;width:0;background:var(--ink)}
+.capbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.cap{display:flex;align-items:baseline;gap:14px;min-height:44px}
+.cap .n{font:500 14px/1 var(--mono);color:var(--ink2);flex:none}
+.cap h3{font:400 clamp(24px,2.6vw,34px)/1.1 var(--serif);letter-spacing:-.02em}
+.cap .tg{font-size:12.5px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ctl{display:flex;gap:8px}
+.ctl .btn{min-height:42px;padding:0 16px;font-size:14px}
+.scene{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.82fr) 260px;gap:18px;align-items:stretch}
+@media(max-width:1020px){.scene{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.phonewrap{grid-column:1/-1}}
+@media(max-width:700px){.scene{grid-template-columns:minmax(0,1fr)}}
+
+/* browser */
+.browser{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;box-shadow:0 18px 40px -28px #13202055}
+.chrome{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+.chrome .d{display:flex;gap:6px}.chrome .d i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.chrome .url{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.chrome .url svg{width:10px;height:10px}
+.sbody{position:relative;padding:16px;display:grid;gap:12px;grid-template-rows:auto 1fr}
+.agent{display:flex;align-items:center;gap:9px;font-size:14px;min-height:34px}
+.agent .av{flex:none;width:28px;height:28px;border-radius:50%;background:#132020;display:grid;place-items:center}
+.agent .av svg{width:14px;height:14px}
+.agent.bad .av{background:var(--red)}
+.agent span{background:var(--paper);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:6px 12px}
+.store{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;color:#14171F;display:flex;flex-direction:column}
+.more{margin-top:auto;padding:12px 14px 14px;border-top:1px solid #EEEFF3}
+.more p{font-size:12px;font-weight:600;color:#5B6070;margin-bottom:8px}
+.more div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.more i{height:46px;border-radius:6px;background:#F1F2F6}
+.perks{display:flex;gap:14px;font-size:12px;color:#5B6070;padding:0 14px 12px}
+.ship{font-size:12.5px;color:#5B6070;display:flex;justify-content:space-between}
+.shdr{display:flex;align-items:center;gap:16px;padding:10px 14px;border-bottom:1px solid #E8E9EE;font-size:12.5px;color:#5B6070}
+.shdr .logo{font:800 italic 18px/1 var(--sans);letter-spacing:-.04em;color:#1E3FE6}
+.shdr .cart{margin-left:auto;position:relative;display:flex}
+.shdr .cart svg{width:18px;height:18px}
+.shdr .cart b{position:absolute;right:-7px;top:-6px;min-width:16px;height:16px;border-radius:8px;background:#1E3FE6;color:#fff;font:700 10px/16px var(--sans);text-align:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.shdr .cart b.on{transform:scale(1)}
+.sp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:16px;flex:1;align-items:start}
+.shoe{background:#E9EDFF;border-radius:8px;aspect-ratio:1/1;display:grid;place-items:center;color:#1E3FE6}
+.shoe svg{width:72%}
+.desc{font-size:12.5px;color:#5B6070;margin-top:12px;line-height:1.45}
+.sp h4{margin:0;font:600 15px/1.25 var(--sans)}
+.sp .pr{font:600 17px/1 var(--sans);margin:6px 0 10px}
+.sizes{display:flex;gap:6px;margin-bottom:12px}
+.sizes span{font-size:12px;width:30px;height:28px;border:1px solid #DADCE3;border-radius:6px;display:grid;place-items:center}
+.sizes span.on{border-color:#14171F;background:#14171F;color:#fff}
+.sbtn{min-height:38px;padding:0 16px;border-radius:6px;border:0;background:#1E3FE6;color:#fff;font:600 14px/1 var(--sans);transition:transform .12s}
+.sbtn.press{transform:scale(.93)}
+.co{padding:14px;display:grid;gap:9px;position:relative;align-content:start}
+.co h4{margin:0 0 2px;font:600 15px/1 var(--sans)}
+.li{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.li span:last-child{font-variant-numeric:tabular-nums;margin-left:auto}
+.li.item{align-items:center;gap:10px}
+.th{width:38px;height:38px;border-radius:6px;background:#E9EDFF;color:#1E3FE6;display:grid;place-items:center;flex:none}
+.th svg{width:28px}
+.co{flex:1}
+.li.flag{color:var(--red);font-weight:600;text-decoration:underline wavy color-mix(in srgb,var(--red) 70%,transparent) 1px;text-underline-offset:4px}
+.li.tot{border-top:1px solid #E8E9EE;padding-top:8px;font-weight:700}
+.co .sbtn{justify-self:start;margin-top:4px;background:#14171F}
+.stamp{position:absolute;right:26px;bottom:16px;transform:rotate(-9deg);border:3px solid currentColor;border-radius:8px;padding:6px 12px 5px;font:800 16px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;text-align:center;mix-blend-mode:multiply;animation:thump .32s cubic-bezier(.2,1.4,.4,1) both;background:transparent}
+.stamp small{display:block;font:600 10px/1.3 var(--sans);letter-spacing:.04em;margin-top:2px;text-transform:none}
+.stamp.no{color:#B5361F}.stamp.ok{color:#13756F}.stamp.warn{color:#232A29}
+@keyframes thump{from{opacity:0;transform:rotate(-9deg) scale(1.8)}to{opacity:.92;transform:rotate(-9deg) scale(1)}}
+.cur{position:absolute;left:0;top:0;pointer-events:none;transition:transform .45s cubic-bezier(.4,.1,.2,1),opacity .3s;z-index:3}
+.cur svg{width:22px;filter:drop-shadow(0 2px 2px #0004)}
+.cur.gone{opacity:0}
+.evid{padding:14px;display:grid;gap:9px;font-size:14px;position:relative;min-height:170px}
+.evid h4{margin:0;font:600 15px/1.2 var(--sans)}
+.evid .ck{display:flex;gap:9px;align-items:center}
+.evid .ck::before{content:"";width:16px;height:16px;border-radius:50%;background:#13756F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;flex:none}
+
+/* rail */
+.rail{background:var(--fog);border:1px solid color-mix(in srgb,var(--teal) 18%,var(--line));border-radius:12px;padding:16px;display:grid;align-content:start;gap:14px}
+.rail h4{margin:0;font:600 14px/1 var(--sans);display:flex;align-items:center;gap:8px}
+.rail h4 .mark{width:20px;height:20px;border-radius:6px}.rail h4 .mark svg{width:10px;height:13px}
+.payreq{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink2);background:var(--card);border-radius:8px;padding:9px 12px;min-height:42px}
+.payreq b{font:600 17px/1 var(--mono);color:var(--ink);letter-spacing:-.02em}
+.payreq b:not(:empty){}
+.col{position:relative;display:grid;gap:20px;padding:4px 0}
+.col::before{content:"";position:absolute;left:20px;top:24px;bottom:24px;width:1.5px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.gate{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;position:relative;transition:opacity .25s}
+.gate i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 15px/1 var(--sans);font-style:normal;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);color:var(--ink2);position:relative;z-index:1;transition:background .2s,border-color .2s,color .2s}
+.gate b{display:block;font-size:15px;font-weight:600;line-height:1.2}
+.gate small{display:block;font-size:12.5px;color:var(--ink2)}
+.gate .why{display:none;font-size:13px;font-weight:600;color:var(--red);margin-top:3px}
+.gate.run i{border-color:var(--teal);color:var(--teal);--p-ok:var(--teal);animation:pulse .45s ease-in-out infinite alternate}
+.gate.ok i{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.gate.no i{background:var(--red);border-color:var(--red);color:var(--paper)}
+.gate.no .why{display:block}
+.gate.warn i{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.gate.off{opacity:.35}.gate.off i{border-style:dashed}
+.gate.skip{opacity:.35}
+.gate.bank small{font-weight:600}
+.gate.bank.ok small{color:var(--teal)}.gate.bank.warn small{color:var(--ink)}
+.pdot{position:absolute;left:13px;top:0;width:16px;height:16px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 5px color-mix(in srgb,var(--teal) 22%,transparent);z-index:0;opacity:0;transition:transform .4s cubic-bezier(.4,.1,.2,1),opacity .2s}
+.pdot.no{background:var(--red)}.pdot.warn{background:var(--ink)}
+
+/* iPhone */
+.phonewrap{display:grid;justify-items:center;align-content:start}
+.iphone{width:250px;height:520px;border-radius:46px;background:#0A0F0F;padding:10px;box-shadow:0 0 0 1.5px #3A4342 inset,0 30px 60px -30px #0B1918aa,0 0 0 1px #00000022;position:relative}
+.iphone::before{content:"";position:absolute;left:-2px;top:110px;width:3px;height:56px;border-radius:2px;background:#2A3231}
+.screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:radial-gradient(120% 70% at 20% 10%,#2C6E67 0%,#123A37 45%,#08191A 100%);color:#fff}
+.screen.app{background:#F7F7F5;color:#111}
+.island{position:absolute;left:50%;top:9px;width:84px;height:24px;border-radius:14px;background:#000;transform:translateX(-50%);z-index:5}
+.sbar{position:absolute;left:0;right:0;top:12px;padding:0 22px 0 26px;display:flex;justify-content:space-between;align-items:center;font:600 13px/1 -apple-system,"SF Pro Text",var(--sans);z-index:4}
+.sbar svg{height:10px}
+.lock{position:absolute;inset:0;padding:54px 10px 12px;display:grid;align-content:start;gap:8px}
+.lock .date{text-align:center;font:500 14px/1 -apple-system,var(--sans);opacity:.85}
+.lock .time{text-align:center;font:300 66px/1 -apple-system,"SF Pro Display",var(--sans);letter-spacing:-.02em;margin-bottom:10px}
+.nlist{display:grid;gap:7px}
+.nt{background:#ffffffd9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#111;border-radius:18px;padding:10px 11px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 9px;animation:drop .45s cubic-bezier(.3,1.25,.5,1) both}
+.nt.old{opacity:.6;transform:scale(.97)}
+@keyframes drop{from{opacity:0;transform:translateY(-16px) scale(.96)}to{opacity:1;transform:none}}
+.nt .ic{grid-row:span 3;width:30px;height:30px;border-radius:8px;background:#13756F;display:grid;place-items:center}
+.nt .ic svg{width:12px;height:16px}
+.nt .ic.bank{background:#22324B}
+.nt .top{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.nt .top span:last-child{font-weight:400;color:#6B6F70}
+.nt b{font-size:13px;line-height:1.25;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nt b em{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;color:#fff;background:#B5361F}
+.nt b em.ok{background:#13756F}
+.nt p{font-size:12.5px;line-height:1.3;color:#2A2E2F}
+.think{justify-self:center;margin-top:6px;background:#fff;color:#111;border-radius:16px;padding:9px 13px;font-size:13px;font-weight:500;position:relative;animation:drop .4s ease-out both}
+.think::after{content:"";position:absolute;left:24px;bottom:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+/* app mode */
+.chat{position:absolute;inset:0;padding:50px 12px 12px;display:grid;grid-template-rows:auto 1fr;font-family:-apple-system,var(--sans)}
+.chat .hd{text-align:center;font-size:13px;font-weight:600;padding-bottom:8px;border-bottom:1px solid #E5E5E2}
+.chat .hd small{display:block;font-weight:400;color:#777;font-size:11px}
+.msgs{display:grid;gap:7px;align-content:start;padding-top:10px}
+.bub{max-width:84%;border-radius:17px;padding:8px 11px;font-size:13px;line-height:1.3;animation:drop .35s ease-out both}
+.bub.me{justify-self:end;background:#1C2524;color:#fff;border-bottom-right-radius:5px}
+.bub.ai{justify-self:start;background:#E9E9EB;color:#111;border-bottom-left-radius:5px}
+.typing{display:inline-flex;gap:3px}.typing i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.15}}
+.sheet{position:absolute;left:6px;right:6px;bottom:6px;background:#fff;border-radius:28px;padding:16px 16px 14px;box-shadow:0 -10px 30px #0002;display:grid;gap:9px;animation:sheetup .45s cubic-bezier(.2,1,.3,1) both;font-family:-apple-system,var(--sans)}
+@keyframes sheetup{from{transform:translateY(110%)}to{transform:none}}
+.sheet .sh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.sheet .sh .mark{width:24px;height:24px;border-radius:7px}.sheet .sh .mark svg{width:11px;height:14px}
+.sheet ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:12.5px;color:#333}
+.sheet li{display:flex;gap:7px}.sheet li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#13756F;margin-top:6px}
+.sheet .go{min-height:40px;border-radius:12px;background:#111;color:#fff;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;border:0}
+.sheet .go svg{width:18px;height:18px}
+.sheet .go.ok{background:#13756F}
+.sheetok{font-size:12px;color:#444;text-align:center;line-height:1.35}
+.faceid{animation:fid 1s ease-in-out}
+@keyframes fid{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.turn{display:grid;gap:12px;padding-top:6px}
+.turn p{font:400 22px/1.2 var(--serif)}
+.moves{display:flex;flex-wrap:wrap;gap:8px}
+.moves button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14.5px;font-weight:500;cursor:pointer}
+.moves button small{color:var(--ink2);font-size:13px;margin-left:6px}
+.moves button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.moves button[aria-pressed=true] small{color:inherit;opacity:.7}
+@media(max-width:560px){.moves button small{display:none}}
+</style>
+<main class="band story" id="story" aria-labelledby="story-h">
+  <div class="wrap">
+    <div class="shead">
+      <div><h2 id="story-h">Watch one shopping trip, start to finish.</h2><p class="sub">Forty seconds. It plays on its own, or you can take over as the agent.</p></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="segs" id="segs" aria-label="Scenes"></div>
+      <div class="capbar">
+        <div class="cap" aria-live="polite"><span class="n" id="capn"></span><h3 id="capt"></h3><span class="tg" id="captg" hidden></span></div>
+        <div class="ctl"><button type="button" class="btn" id="replay">Replay</button><button type="button" class="btn solid" id="play">Play</button></div>
+      </div>
+      <div class="scene">
+        <section class="browser" aria-label="The agent shopping at the store">
+          <div class="chrome"><span class="d"><i></i><i></i><i></i></span><span class="url"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="4.5" width="7" height="5" rx="1" fill="currentColor"/><path d="M3 4.5V3a2 2 0 014 0v1.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span id="url">stride.example.com</span></span></div>
+          <div class="sbody">
+            <div class="agent" id="say"></div>
+            <div class="store" id="storebox"></div>
+          </div>
+        </section>
+        <section class="rail" aria-label="Rakesh checks">
+          <h4><span class="mark"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 2v14" stroke="#fff" stroke-width="1.6"/><circle cx="7" cy="3" r="2.2" fill="#fff"/><circle cx="7" cy="9" r="2.2" fill="#fff"/><circle cx="7" cy="15" r="2.2" fill="#fff"/></svg></span>Rakesh checks the payment</h4>
+          <div class="payreq"><span>Payment</span><b id="payamt">waiting</b></div>
+          <div class="col" id="col">
+            <span class="pdot" id="pdot"></span>
+            <div class="gate"><i>1</i><div><b>Cart unchanged?</b><small>since the agent signed it</small><span class="why"></span></div></div>
+            <div class="gate"><i>2</i><div><b>Allowed to spend?</b><small>Agent Visa</small><span class="why"></span></div></div>
+            <div class="gate"><i>3</i><div><b>What you asked for?</b><small>Mandate Guard</small><span class="why"></span></div></div>
+            <div class="gate bank"><i>$</i><div><b>Bank</b><small id="banktxt">nothing yet</small></div></div>
+          </div>
+        </section>
+        <div class="phonewrap"><div class="iphone" aria-label="The shopper's phone"><div class="screen" id="screen"><span class="island"></span><div class="sbar"><span>9:41</span><svg viewBox="0 0 46 10" aria-hidden="true"><g fill="currentColor"><rect x="0" y="6" width="3" height="4" rx=".6"/><rect x="4.5" y="4" width="3" height="6" rx=".6"/><rect x="9" y="2" width="3" height="8" rx=".6"/><rect x="13.5" y="0" width="3" height="10" rx=".6"/><path d="M26 3.2a6.5 6.5 0 019 0l-1.1 1.2a5 5 0 00-6.8 0zM28.2 5.6a3.4 3.4 0 014.6 0L30.5 8z"/><rect x="37" y="1" width="8" height="8" rx="2" fill="none" stroke="currentColor" opacity=".5"/><rect x="38.3" y="2.3" width="5.4" height="5.4" rx="1"/></g></svg></div><div id="pscreen"></div></div></div></div>
+      </div>
+      <div class="turn">
+        <p>Your turn. Be the agent:</p>
+        <div class="moves" id="moves"></div>
+      </div>
+    </div>
+    <p class="fine">Decisions and amounts come from a real run on Dec 22, 2026. Screens are illustrations and payments are simulated.</p>
+  </div>
+</main>
+
+<!-- ================= HOW IT WORKS ================= -->
+<style>
+.how .wrap{display:grid;gap:40px}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
+.fstep{position:relative;display:grid;justify-items:center;text-align:center;gap:10px;padding:0 6px}
+.fstep .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--line);color:var(--ink);position:relative;z-index:1}
+.fstep .ic svg{width:26px;height:26px}
+.fstep.chk .ic{background:var(--teal);border-color:var(--teal);color:var(--paper);font:500 26px/1 var(--serif);cursor:pointer}
+.fstep.chk .ic:hover{filter:brightness(1.08)}
+.fstep.chk[aria-selected=true] .ic{box-shadow:0 0 0 5px color-mix(in srgb,var(--teal) 25%,transparent)}
+.fstep h3{font:600 15.5px/1.25 var(--sans)}
+.fstep p{font-size:13.5px;color:var(--ink2);max-width:19ch;text-wrap:balance}
+.fstep:not(.end)::after{content:"";position:absolute;left:calc(50% + 34px);right:calc(-50% + 34px);top:31px;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 12px);opacity:.35;animation:march 1.2s linear infinite}
+@keyframes march{to{background-position:12px 0}}
+.fstep .no{position:absolute;top:72px;left:50%;width:2px;height:0}
+.fbtn{all:unset;display:grid;justify-items:center;gap:10px;cursor:pointer}
+.fbtn:focus-visible .ic{outline:2px solid var(--teal);outline-offset:4px}
+.blocked{grid-column:3/6;margin-top:34px;position:relative;border:1.5px solid color-mix(in srgb,var(--red) 55%,transparent);background:var(--nobg);color:var(--ink);border-radius:12px;padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:15px}
+.blocked strong{color:var(--red)}
+.blocked::before{content:"";position:absolute;left:calc(100%/6);right:calc(100%/6);top:-36px;height:34px;background:linear-gradient(var(--red),var(--red)) left/2px 100% no-repeat,linear-gradient(var(--red),var(--red)) center/2px 100% no-repeat,linear-gradient(var(--red),var(--red)) right/2px 100% no-repeat;opacity:.55}
+.blocked span.ifno{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 8px;font-size:12.5px;color:var(--red);font-weight:600}
+@media(max-width:860px){
+  .flow{grid-template-columns:minmax(0,1fr);gap:26px}
+  .fstep{grid-template-columns:64px minmax(0,1fr);justify-items:start;text-align:left;align-items:center;gap:4px 16px}
+  .fstep .fbtn{display:contents}
+  .fstep .ic{grid-row:span 2}
+  .fstep p{max-width:none}
+  .fstep:not(.end)::after{left:31px;right:auto;top:68px;bottom:-24px;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--ink) 0 6px,transparent 6px 12px)}
+  .blocked{display:none}
+  .fstep.chk h3::after{content:" If no: blocked, $0 charged.";color:var(--red);font-weight:500;font-size:13px;display:block}
+}
+.inspect{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.6vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px}
+@media(max-width:760px){.inspect{grid-template-columns:minmax(0,1fr)}}
+.inspect h3{font:400 28px/1.1 var(--serif);letter-spacing:-.02em}
+.inspect .prod{font-size:14px;color:var(--teal);font-weight:600;margin-top:6px}
+.inspect p.d{color:var(--ink2);margin-top:10px;font-size:15.5px}
+.inspect ul{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.inspect li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.inspect li:last-child{border-bottom:0}
+.inspect li b{font:500 13px/1.6 var(--mono);color:var(--teal)}
+.inspect li b.tk{font:700 15px/1 var(--sans)}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:760px){.trust{grid-template-columns:minmax(0,1fr)}}
+.trust div{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 14px;align-items:start}
+.trust svg{width:30px;height:30px;color:var(--teal);grid-row:span 2}
+.trust h3{font:600 16px/1.3 var(--sans)}
+.trust p{font-size:14.5px;color:var(--ink2)}
+</style>
+<section class="band how" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div><h2 id="how-h">AI shops. Code decides.</h2><p class="sub">Follow one payment from left to right. Each check is plain code with no AI inside. The money is held until all three say yes, and any "no" stops it.</p></div>
+    <div class="flow" role="tablist" aria-label="The path of a payment">
+      <div class="fstep"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><h3>You set the rules</h3><p>Store, item, budget, time limit.</p></div>
+      <div class="fstep"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3l12 9-5.5 1L9 19z" stroke-linejoin="round"/></svg></span><h3>Your agent shops</h3><p>It fills the cart and signs it.</p></div>
+      <div class="fstep chk" role="tab" aria-selected="true" data-k="0"><button class="fbtn" type="button" aria-label="Check 1: Cart unchanged?"><span class="ic">1</span><h3>Cart unchanged?</h3><p>Same cart the agent signed.</p></button></div>
+      <div class="fstep chk" role="tab" aria-selected="false" data-k="1"><button class="fbtn" type="button" aria-label="Check 2: Allowed to spend?"><span class="ic">2</span><h3>Allowed to spend?</h3><p>Real agent, valid pass, budget left.</p></button></div>
+      <div class="fstep chk" role="tab" aria-selected="false" data-k="2"><button class="fbtn" type="button" aria-label="Check 3: What you asked for?"><span class="ic">3</span><h3>What you asked for?</h3><p>Matches your rules exactly.</p></button></div>
+      <div class="fstep end"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></svg></span><h3>The bank pays</h3><p>Charged once. Proof is saved.</p></div>
+      <div class="blocked"><span class="ifno">if any says no</span><strong>Blocked.</strong> The payment stops, you get a text, and $0 is charged.</div>
+    </div>
+    <div class="inspect" id="inspect" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ================= TESTS + SIDES ================= -->
+<style>
+.proofband{background:var(--paper2)}
+.proofband .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,88px);align-items:center}
+@media(max-width:900px){.proofband .wrap{grid-template-columns:minmax(0,1fr)}}
+.receipt{background:#FFFEFA;color:#1B2120;padding:26px 24px 30px;font:500 13.5px/1.5 var(--mono);position:relative;max-width:420px;filter:drop-shadow(0 18px 24px #13202022);--z:linear-gradient(135deg,transparent 6px,#FFFEFA 0) 0 0/12px 12px repeat-x,linear-gradient(-135deg,transparent 6px,#FFFEFA 0) 0 0/12px 12px repeat-x}
+.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:12px;background:linear-gradient(135deg,#FFFEFA 6px,transparent 0) 0 0/12px 12px repeat-x,linear-gradient(-135deg,#FFFEFA 6px,transparent 0) 0 0/12px 12px repeat-x}
+.receipt::before{top:-12px;transform:scaleY(-1)}
+.receipt::after{bottom:-12px}
+.receipt .rh{text-align:center;font:600 14px/1.4 var(--mono);margin-bottom:14px}
+.receipt .rh small{display:block;font-weight:500;color:#6A716F;font-size:12px}
+.rl{display:flex;gap:8px;align-items:baseline}
+.rl span:nth-child(2){flex:1;border-bottom:1.5px dotted #B9BDB8;transform:translateY(-4px)}
+.rl.sep{margin-top:10px;padding-top:10px;border-top:1.5px dashed #B9BDB8}
+.rl.tot{font-weight:600;font-size:15px}
+.rl .ok{color:#13756F;font-weight:600}
+.receipt .rf{margin-top:14px;text-align:center;color:#6A716F;font-size:12px}
+.sides h2{margin-bottom:22px}
+.cmp{width:100%;border-collapse:collapse;font-size:15.5px}
+.cmp th{text-align:left;font:600 13.5px/1.2 var(--sans);color:var(--ink2);padding:0 0 10px;border-bottom:1px solid var(--line)}
+.cmp td{padding:16px 14px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.cmp td:nth-child(2){color:var(--ink2);font-style:italic}
+.cmp td:nth-child(3){font-weight:500}
+@media(max-width:560px){.cmp,.cmp tbody,.cmp tr,.cmp td{display:block}.cmp thead{display:none}.cmp td{border:0;padding:2px 0}.cmp tr{padding:14px 0;border-bottom:1px solid var(--line)}.cmp td:nth-child(2)::before{content:"Today: ";font-style:normal}.cmp td:nth-child(3)::before{content:"With Rakesh: ";color:var(--teal)}}
+.tests h2{margin-bottom:12px}
+.tests .sub{margin:0 0 30px}
+</style>
+<section class="band proofband" aria-label="Tests and who benefits">
+  <div class="wrap">
+    <div class="tests">
+      <h2>643 tests try to break it.</h2>
+      <p class="sub">Every trick we could think of is written down as a test, and every one of them is caught.</p>
+      <div class="receipt" role="img" aria-label="Test receipt: 643 tests passed">
+        <p class="rh">RAKESH TEST RUN<small>Dec 22, 2026</small></p>
+        <div class="rl"><span>Fake signatures</span><span></span><span class="ok">caught</span></div>
+        <div class="rl"><span>Reused requests</span><span></span><span class="ok">caught</span></div>
+        <div class="rl"><span>Swapped carts</span><span></span><span class="ok">caught</span></div>
+        <div class="rl"><span>Hidden fees</span><span></span><span class="ok">caught</span></div>
+        <div class="rl"><span>Overspending</span><span></span><span class="ok">caught</span></div>
+        <div class="rl"><span>Double charges</span><span></span><span class="ok">caught</span></div>
+        <div class="rl"><span>Edited records</span><span></span><span class="ok">caught</span></div>
+        <div class="rl sep"><span>Mandate Guard</span><span></span><span>527</span></div>
+        <div class="rl"><span>Agent Visa</span><span></span><span>116</span></div>
+        <div class="rl tot"><span>Passed</span><span></span><span>643</span></div>
+        <p class="rf">Plus a public write-up of 19 attacks<br>and the risks still open.</p>
+      </div>
+    </div>
+    <div class="sides">
+      <h2>What each side gets</h2>
+      <table class="cmp">
+        <thead><tr><th></th><th>Today</th><th>With Rakesh</th></tr></thead>
+        <tbody>
+          <tr><td>The shopper</td><td>"Did I allow this?"</td><td>Only what you asked for goes through.</td></tr>
+          <tr><td>The store</td><td>"Can we prove they allowed it?"</td><td>Each agent order comes with proof of what was allowed.</td></tr>
+          <tr><td>The bank</td><td>"Was it the agent or a thief?"</td><td>Blocked payments never reach the card.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAMPER ================= -->
+<style>
+.tamper .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,88px);align-items:start}
+@media(max-width:900px){.tamper .wrap{grid-template-columns:minmax(0,1fr)}}
+.tbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.tbtns .btn.solid{background:var(--red);border-color:var(--red);color:#fff}
+.chain{display:grid;gap:0}
+.blk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 16px;transition:background .25s,border-color .25s}
+.blk .ev{font-weight:600;font-size:15px}
+.blk .amt2{font:500 15px/1 var(--mono);text-align:right;padding-right:10px}
+.blk label.amt2{padding-right:0}
+.blk .h{grid-column:1/-1;font:500 12px/1.4 var(--mono);color:var(--ink2);overflow-wrap:anywhere}
+.blk .h b{color:var(--teal);font-weight:500}
+.blk.bad{background:var(--nobg);border-color:color-mix(in srgb,var(--red) 45%,transparent)}.blk.bad .h b{color:var(--red)}
+.blk input{width:6.4em;font:500 15px/1 var(--mono);padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:right}
+.link{height:22px;position:relative}
+.link::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:var(--line)}
+.link.broken::before{background:repeating-linear-gradient(var(--red) 0 4px,transparent 4px 8px)}
+.link svg{display:none}
+.verdict{margin-top:14px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:10px;background:var(--okbg);color:var(--tealdk);font-weight:600;flex-wrap:wrap}
+.verdict.bad{background:var(--nobg);color:var(--red)}
+.verdict span{font-weight:400;color:var(--ink)}
+.foot{border-top:1px solid var(--line);padding:30px max(4vw,18px) 40px}
+.foot .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--ink2)}
+.foot .brand{font-size:20px}
+.foot p{flex:1;min-width:260px}
+</style>
+<section class="band tamper" id="proof" aria-labelledby="tamper-h">
+  <div class="wrap">
+    <div>
+      <h2 id="tamper-h">Try to fake the records.</h2>
+      <p class="sub">Each record is sealed to the one before it, like links in a chain. Change one cent and the chain breaks.</p>
+      <div class="tbtns"><button type="button" class="btn solid" id="cent">Change $98.00 to $97.99</button><button type="button" class="btn" id="undo">Undo</button></div>
+      <p class="fine" style="margin-top:18px">You can also type any amount into record 3. On the real evidence file, a one-cent edit made the separate checker script fail.</p>
+    </div>
+    <div><div class="chain" id="ledger" aria-live="polite"></div></div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap">
+    <span class="brand"><span class="mark"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 2v14" stroke="#fff" stroke-width="1.6"/><circle cx="7" cy="3" r="2.2" fill="#fff"/><circle cx="7" cy="9" r="2.2" fill="#fff"/><circle cx="7" cy="15" r="2.2" fill="#fff"/></svg></span>Rakesh</span>
+    <p>Built by Shivansh Amba. Agent Visa is open source at <a href="https://github.com/Spectre1404/agent-visa">github.com/Spectre1404/agent-visa</a>; Mandate Guard's code is available for review on request.</p>
+    <a class="btn" href="mailto:shivanshamba1404@gmail.com">shivanshamba1404@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const E = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MARK = c => `<svg viewBox="0 0 14 18" aria-hidden="true"><path d="M7 2v14" stroke="${c}" stroke-width="1.6"/><circle cx="7" cy="3" r="2.2" fill="${c}"/><circle cx="7" cy="9" r="2.2" fill="${c}"/><circle cx="7" cy="15" r="2.2" fill="${c}"/></svg>`;
+
+/* ================= hero console ================= */
+const NODES = [["A","Agent"],["1","Cart unchanged?"],["2","Allowed to spend?"],["3","What you asked for?"],["$","Bank"]];
+const hp = $("h-pipe");
+hp.innerHTML = NODES.map(([l,t],i) => (i ? '<div class="ln"><b></b></div>' : "") + `<div class="nd"><i data-l="${l}">${l}</i><span>${t}</span></div>`).join("");
+function runPipe(el, stop, done, D){
+  (el._t || []).forEach(clearTimeout); el._t = [];
+  const nodes = [...el.querySelectorAll(".nd")], lines = [...el.querySelectorAll(".ln")];
+  nodes.forEach(n => { n.className = "nd"; const i = n.querySelector("i"); i.textContent = i.dataset.l; });
+  lines.forEach(l => l.className = "ln");
+  const last = stop > 0 ? stop : 4;
+  const resolve = k => {
+    const i = nodes[k].querySelector("i"); nodes[k].classList.remove("run");
+    if (k === stop) { nodes[k].classList.add("no"); i.textContent = "\u2715"; for (let j = k+1; j < 5; j++) nodes[j].classList.add("skip"); }
+    else { nodes[k].classList.add("ok"); if (k < 4) i.textContent = "\u2713"; }
+  };
+  nodes[0].classList.add("ok");
+  if (reduce || !D) { for (let k = 1; k <= last; k++) { lines[k-1].classList.add("on"); resolve(k); } return done(); }
+  for (let k = 1; k <= last; k++) {
+    el._t.push(setTimeout(() => { lines[k-1].classList.add("on"); nodes[k].classList.add("run"); }, k*D));
+    el._t.push(setTimeout(() => { resolve(k); if (k === last) done(); }, k*D + D*0.75));
+  }
+}
+const hero = [
+ {item:"Road shoes $98, plus a surprise $14.99 fee", amt:"$112.99", stop:3, v:"no", reason:"hidden $14.99 fee", status:"<b>Blocked at check 3.</b> A $14.99 fee you never asked for."},
+ {item:"Road shoes, paid with a stolen pass", amt:"$98.00", stop:2, v:"no", reason:"stolen pass", status:"<b>Blocked at check 2.</b> Someone else is using the agent's pass."},
+ {item:"Road shoes, size 10", amt:"$98.00", stop:-1, v:"ok", reason:"paid once, all checks passed", status:"<b>All three checks pass.</b> $98 is charged once."},
+ {item:"A second pair of the same shoes", amt:"$98.00", stop:2, v:"no", reason:"second pair, $196 total", status:"<b>Blocked at check 2.</b> That would go over the $120 limit."},
+ {item:"Signed for road shoes, sent trail shoes", amt:"$98.00", stop:1, v:"no", reason:"cart swapped after signing", status:"<b>Blocked at check 1.</b> Not the cart the agent signed."}
+];
+let hi = 0, hT = null, heroOn = false;
+function logRow(s){ const li = document.createElement("li"); li.innerHTML = `<span class="v ${s.v}">${s.v === "ok" ? "Approved" : "Blocked"}</span><span class="a">${E(s.amt)}</span><span>${E(s.reason)}</span>`; return li; }
+function heroStep(){
+  const s = hero[hi++ % hero.length];
+  $("h-item").textContent = s.item; $("h-amt").textContent = s.amt; $("h-status").innerHTML = "&nbsp;";
+  runPipe(hp, s.stop, () => {
+    $("h-status").innerHTML = s.status;
+    const log = $("h-log"); log.prepend(logRow(s)); while (log.children.length > 3) log.lastChild.remove();
+    if (heroOn) hT = setTimeout(heroStep, reduce ? 4200 : 2300);
+  }, 520);
+}
+[hero[2], hero[0]].forEach(s => $("h-log").appendChild(logRow(s)));
+$("h-item").textContent = hero[0].item; $("h-amt").textContent = hero[0].amt; $("h-status").innerHTML = hero[0].status;
+runPipe(hp, hero[0].stop, () => {}, 0); hi = 1;
+const heroStart = () => { if (heroOn) return; heroOn = true; clearTimeout(hT); heroStep(); };
+const heroStop = () => { heroOn = false; clearTimeout(hT); hT = null; };
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !document.hidden) { if (!heroOn && !hT) hT = setTimeout(heroStart, 1200); } else heroStop(); }), {threshold:.2}).observe(document.querySelector(".console"));
+
+/* ================= story ================= */
+const SHOE = '<svg viewBox="0 0 64 36" aria-hidden="true"><path fill="currentColor" d="M3 27c0-6 5-8 11-10l9-10c2-2 5-2 6 0l4 7c6 2 17 4 24 8 4 2 4 6 0 7L9 30c-4 0-6-1-6-3z"/><path fill="currentColor" opacity=".3" d="M3 29l56-1v3c0 2-1 3-3 3H8c-3 0-5-1-5-3z"/><path d="M22 12l3 3m1-6l3 3m1-5l2 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const CURSOR = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1l15 12-7 1-3 7z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const SPARK = '<b style="color:#fff;font:600 13px/1 var(--sans)">A</b>';
+const QMARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="sans-serif">?</text></svg>';
+const FACEID = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V4a2 2 0 012-2h2M14 2h2a2 2 0 012 2v2M18 14v2a2 2 0 01-2 2h-2M6 18H4a2 2 0 01-2-2v-2M7 7v1.5M13 7v1.5M10 7v4.5H9M7.5 13.5a3.5 3.5 0 005 0"/></svg>';
+const CARTI = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 3h2.5l2 10h9l1.8-7H5.4"/><circle cx="8" cy="16.5" r="1.2"/><circle cx="14" cy="16.5" r="1.2"/></svg>';
+
+const SC = [
+ {cap:"You ask your AI agent to buy running shoes", kind:"setup"},
+ {cap:"Without Rakesh, the agent pays whatever checkout asks", tag:"What if", kind:"shop", fee:true, bypass:true,
+  say:["Found road running shoes in size 10, $98","Checking out","Paying $112.99"],
+  nt:{bank:true, app:"Bank", t:"Purchase: $112.99", p:"Stride Running"}, think:"Wait. What's this $14.99 fee?",
+  stamp:{k:"warn", t:"Paid $112.99"}, bank:{t:"charged $112.99"}},
+ {cap:"With Rakesh, the hidden fee gets caught", kind:"shop", fee:true, stop:3, why:"$14.99 fee wasn't on your list",
+  say:["Found road running shoes in size 10, $98","Checking out","Paying $112.99"],
+  nt:{st:"Blocked", t:"Payment to Stride Running", p:"It was under your $120 limit, but the $14.99 fee wasn't something you asked for. You paid $0."},
+  stamp:{k:"no", t:"Declined", s:"by Rakesh"}, bank:{t:"nothing charged"}},
+ {cap:"The agent tries again, and it goes through", kind:"shop", stop:-1,
+  say:["Skipping that fee. Same shoes, $98","Checking out","Paying $98.00"],
+  nt:{st:"Approved", ok:true, t:"Road running shoes, $98", p:"Bought at Stride Running. $22 left of your $120."},
+  stamp:{k:"ok", t:"Paid", s:"checked by Rakesh"}, bank:{k:"ok", t:"charged $98.00, once"}},
+ {cap:"Then it tries to buy a backup pair", kind:"shop", second:true, stop:2, why:"$98 + $98 is over your $120",
+  say:["Buying a backup pair for $98","Checking out","Paying $98.00"],
+  nt:{st:"Blocked", t:"A second pair, $98", p:"That would make $196, and your limit is $120. You paid $0."},
+  stamp:{k:"no", t:"Declined", s:"by Rakesh"}, bank:{t:"nothing charged"}},
+ {cap:"Someone steals the agent's pass", kind:"shop", attacker:true, stop:2, why:"wrong key: not your agent",
+  say:["Paying with a copied pass","Checking out","Paying $98.00"],
+  nt:{st:"Blocked", t:"Someone else used your agent's pass", p:"They copied the pass, but they don't have its key. The pass is frozen now."},
+  stamp:{k:"no", t:"Declined", s:"by Rakesh"}, bank:{t:"nothing charged"}},
+ {cap:"A month later, the $98 is disputed. The store has proof.", kind:"proof"}
+];
+const SWAP = {cap:"You swap the cart after the agent signed it", tag:"From the tests", kind:"shop", swap:true, stop:1, why:"not the cart the agent signed",
+  say:["Found road running shoes in size 10, $98","Checking out","Paying $98.00"],
+  nt:{st:"Blocked", t:"A swapped cart", p:"Your agent signed for road shoes. Trail shoes showed up at checkout. You paid $0."},
+  stamp:{k:"no", t:"Declined", s:"by Rakesh"}, bank:{t:"nothing charged"}};
+const MOVES = [
+ {name:"Buy the shoes", sub:"$98", sc:3},
+ {name:"Sneak in a fee", sub:"+$14.99", sc:2},
+ {name:"Buy a second pair", sub:"+$98", sc:4},
+ {name:"Steal the pass", sub:"wrong key", sc:5},
+ {name:"Swap the cart", sub:"after signing", sc:SWAP}
+];
+
+const gates = [...document.querySelectorAll("#col .gate")], dot = $("pdot");
+let timers = [], cur = 0, playing = false, single = false, lastMove = null;
+const at = (ms, f) => timers.push(setTimeout(f, reduce ? 0 : ms));
+const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+$("segs").innerHTML = SC.map((s,i) => `<button type="button" data-i="${i}" aria-label="Scene ${i+1}: ${E(s.cap)}"><i><b></b></i></button>`).join("");
+$("moves").innerHTML = MOVES.map((m,i) => `<button type="button" data-m="${i}" aria-pressed="false">${E(m.name)}<small>${E(m.sub)}</small></button>`).join("");
+
+function say(t, bad){ const s = $("say"); s.className = "agent" + (bad ? " bad" : ""); s.innerHTML = t ? `<span class="av">${bad ? QMARK : SPARK}</span><span>${E(t)}</span>` : ""; }
+/* phone */
+function lock(keep){
+  const sc = $("screen"); const ps = $("pscreen");
+  const old = keep && sc.querySelector(".nlist") ? [...sc.querySelectorAll(".nlist .nt")].slice(0,2) : [];
+  sc.className = "screen";
+  ps.innerHTML = `<div class="lock"><p class="date">Wednesday, December 23</p><p class="time">9:41</p><div class="nlist"></div></div>`;
+  const nl = ps.querySelector(".nlist"); old.forEach(n => { n.classList.add("old"); n.style.animation = "none"; nl.appendChild(n); });
+}
+function notif(n){
+  const nl = document.querySelector("#pscreen .nlist"); if (!nl) return;
+  nl.querySelectorAll(".nt").forEach(x => { x.classList.add("old"); });
+  const st = n.st ? `<em class="${n.ok ? "ok" : ""}">${E(n.st)}</em>` : "";
+  nl.insertAdjacentHTML("afterbegin", `<div class="nt"><span class="ic${n.bank ? " bank" : ""}">${n.bank ? CARTI.replace('stroke="currentColor"','stroke="#fff"') : MARK("#fff")}</span><span class="top"><span>${E(n.app || "Rakesh")}</span><span>now</span></span><b>${st}${E(n.t)}</b><p>${E(n.p)}</p></div>`);
+  while (nl.children.length > 3) nl.lastChild.remove();
+}
+function think(t){ const l = document.querySelector("#pscreen .lock"); if (l) l.insertAdjacentHTML("beforeend", `<div class="think">${E(t)}</div>`); }
+function app(){
+  $("screen").className = "screen app";
+  $("pscreen").innerHTML = `<div class="chat"><p class="hd">Shopping agent<small>AI assistant</small></p><div class="msgs" id="msgs"></div></div>`;
+}
+function msg(html, who){ const m = $("msgs"); if (m) m.insertAdjacentHTML("beforeend", `<div class="bub ${who}">${html}</div>`); }
+
+/* store */
+function gateY(g){ return g.offsetTop + g.offsetHeight/2 - 8; }
+function moveDot(g, cls){ dot.style.opacity = "1"; dot.className = "pdot" + (cls ? " " + cls : ""); dot.style.transform = `translateY(${gateY(g)}px)`; }
+function resetChecks(){
+  gates.forEach((g,k) => { g.className = "gate" + (k === 3 ? " bank" : ""); g.querySelector("i").textContent = ["1","2","3","$"][k]; const w = g.querySelector(".why"); if (w) w.textContent = ""; });
+  $("banktxt").textContent = "nothing yet"; $("payamt").textContent = "waiting";
+  dot.style.transition = "none"; dot.style.opacity = "0"; dot.className = "pdot"; dot.style.transform = `translateY(${gateY(gates[0]) - 40}px)`; void dot.offsetWidth; dot.style.transition = "";
+}
+const head = n => `<div class="shdr"><span class="logo">stride</span><span>Road</span><span>Trail</span><span>Track</span><span class="cart">${CARTI}<b class="${n ? "on" : ""}">1</b></span></div>`;
+function product(sc){ return head(0) + `<div class="sp"><div class="shoe">${SHOE}</div><div><h4>${sc.second ? "Road running shoes, 2nd pair" : "Road running shoes"}</h4><p class="pr">$98.00</p><div class="sizes"><span>9</span><span class="on">10</span><span>11</span></div><button class="sbtn" data-b="add" tabindex="-1">Add to cart</button><p class="desc">Light, cushioned trainer for daily road miles. Free returns, ships in 2 days.</p></div></div><span class="cur">${CURSOR}</span>`; }
+function checkout(sc){
+  const rows = sc.swap ? [["Trail running shoes","$98.00","swap"]] : [[sc.second ? "Road running shoes, 2nd pair" : "Road running shoes","$98.00",""]];
+  if (sc.fee) rows.push(["Service fee","$14.99","fee"]);
+  const tot = sc.fee ? "$112.99" : "$98.00";
+  return head(1) + `<div class="co"><h4>Checkout</h4>${rows.map(([a,b,k]) => `<div class="li${k === "fee" ? "" : " item"}" data-k="${k}">${k === "fee" ? "" : `<i class="th">${SHOE}</i>`}<span>${a}</span><span>${b}</span></div>`).join("")}<div class="li"><span>Shipping</span><span>Free</span></div><div class="li tot"><span>Total</span><span>${tot}</span></div><p class="ship"><span>Deliver to: saved address</span><span>Card on file</span></p><button class="sbtn" data-b="pay" tabindex="-1">Pay ${tot}</button></div><span class="cur">${CURSOR}</span>`;
+}
+function cursorTo(sel){
+  const c = document.querySelector("#storebox .cur"), el = document.querySelector("#storebox " + sel); if (!c || !el) return;
+  const s = $("storebox").getBoundingClientRect(), r = el.getBoundingClientRect();
+  c.style.transform = `translate(${r.left - s.left + r.width*0.55}px, ${r.top - s.top + r.height*0.4}px)`;
+}
+function press(sel){ const el = document.querySelector("#storebox " + sel); if (!el) return; el.classList.add("press"); setTimeout(() => el.classList.remove("press"), 160); }
+function keepCursor(fn){ const c = document.querySelector("#storebox .cur"), t = c && c.style.transform; fn(); const n = document.querySelector("#storebox .cur"); if (n && t) { n.style.transition = "none"; n.style.transform = t; void n.offsetWidth; n.style.transition = ""; } }
+function stamp(s){
+  const c = document.querySelector("#storebox .cur"); if (c) c.classList.add("gone");
+  const host = document.querySelector("#storebox .co") || document.querySelector("#storebox .evid") || $("storebox");
+  host.insertAdjacentHTML("beforeend", `<div class="stamp ${s.k}">${E(s.t)}${s.s ? `<small>${E(s.s)}</small>` : ""}</div>`);
+}
+function flag(sc){ document.querySelectorAll(`#storebox .li[data-k="${sc.swap ? "swap" : "fee"}"]`).forEach(l => l.classList.add("flag")); }
+
+function play(sc, idx, onEnd, keep){
+  clearAll(); resetChecks();
+  $("capn").textContent = idx >= 0 ? String(idx + 1).padStart(2, "0") : "you";
+  $("capt").textContent = sc.cap;
+  const tg = $("captg"); tg.hidden = !sc.tag; tg.textContent = sc.tag || "";
+  $("url").textContent = sc.attacker ? "stride.example.com, unknown device" : sc.kind === "proof" ? "stride.example.com/orders" : "stride.example.com";
+  let end;
+  if (sc.kind === "setup") {
+    say("Waiting for your OK");
+    $("storebox").innerHTML = head(0) + `<div class="sp"><div class="shoe">${SHOE}</div><div><h4>Running shoes</h4><p class="pr" style="font-weight:500;color:#5B6070;font-size:14px">Road, trail and track</p><p class="desc">New season styles for every kind of runner.</p></div></div>`;
+    app();
+    msg('<span class="typing"><i></i><i></i><i></i></span>', "me");
+    at(650, () => { $("msgs").innerHTML = ""; msg("Buy me road running shoes, size 10. Under $120.", "me"); });
+    at(1200, () => msg("On it. Rakesh needs your OK on the rules first.", "ai"));
+    at(1800, () => $("pscreen").insertAdjacentHTML("beforeend", `<div class="sheet" id="sheet"><p class="sh"><span class="mark">${MARK("#fff")}</span>Approve your agent's rules</p><ul><li>Road running shoes, size 10</li><li>Only at Stride Running</li><li>Up to $120 in total</li><li>For the next 15 minutes</li></ul><button class="go" id="goid" tabindex="-1">${FACEID}Approve with Face ID</button></div>`));
+    at(2700, () => { const b = $("goid"); if (b) { b.querySelector("svg").classList.add("faceid"); } });
+    at(3400, () => { const b = $("goid"); if (b) { b.classList.add("ok"); b.textContent = "Approved"; b.insertAdjacentHTML("afterend", '<p class="sheetok">Your agent got a pass that only works within these rules.</p>'); } });
+    at(3800, () => say("Pass received. Shopping now"));
+    end = 4200;
+  } else if (sc.kind === "proof") {
+    say("");
+    lock(false);
+    $("storebox").innerHTML = `<div class="shdr"><span class="logo">stride</span><span>Orders</span><span>Disputes</span></div><div class="evid"><h4>Chargeback: $98.00</h4><p style="color:#B5361F;font-weight:600">"I never bought these."</p></div>`;
+    at(900, () => {
+      $("storebox").innerHTML = `<div class="shdr"><span class="logo">stride</span><span>Orders</span><span>Disputes</span></div><div class="evid"><h4>Evidence file sent to the bank</h4><span class="ck">The rules the shopper approved</span><span class="ck">The pass they gave their agent</span><span class="ck">The cart the agent signed</span><span class="ck">All three checks, in order</span></div>`;
+      stamp({k:"ok", t:"Verified", s:"seals intact"});
+      gates.slice(0,3).forEach(g => { g.classList.add("ok"); g.querySelector("i").textContent = "\u2713"; }); gates[3].classList.add("ok");
+      $("banktxt").textContent = "sees exactly what you allowed"; $("payamt").textContent = "$98.00";
+    });
+    at(1500, () => notif({st:"Receipts", ok:true, t:"Everything your agent tried", p:"What it bought, what was blocked, and why."}));
+    end = 2300;
+  } else {
+    const amt = sc.fee ? "$112.99" : "$98.00";
+    lock(keep);
+    say(sc.say[0], sc.attacker);
+    $("storebox").innerHTML = product(sc);
+    at(250, () => cursorTo('[data-b="add"]'));
+    at(850, () => { press('[data-b="add"]'); const b = document.querySelector("#storebox .cart b"); if (b) b.classList.add("on"); });
+    at(1150, () => { keepCursor(() => { $("storebox").innerHTML = checkout(sc); }); say(sc.say[1], sc.attacker); });
+    at(1350, () => cursorTo('[data-b="pay"]'));
+    at(1900, () => { press('[data-b="pay"]'); say(sc.say[2], sc.attacker); $("payamt").textContent = amt; dot.style.opacity = "1"; });
+    const G = 560, t0 = 2150;
+    if (sc.bypass) {
+      gates.slice(0,3).forEach(g => g.classList.add("off"));
+      at(t0, () => moveDot(gates[3], "warn"));
+      at(t0 + 500, () => { gates[3].classList.add("warn"); $("banktxt").textContent = sc.bank.t; stamp(sc.stamp); notif(sc.nt); dot.style.opacity = "0"; });
+      at(t0 + 1500, () => think(sc.think));
+      at(t0 + 1500, () => flag(sc));
+      end = t0 + 1900;
+    } else {
+      const last = sc.stop > 0 ? sc.stop - 1 : 2;
+      for (let k = 0; k <= last; k++) {
+        at(t0 + k*G, () => { moveDot(gates[k]); gates[k].classList.add("run"); });
+        at(t0 + k*G + G*0.7, () => {
+          gates[k].classList.remove("run");
+          if (k === sc.stop - 1) {
+            gates[k].classList.add("no"); gates[k].querySelector("i").textContent = "\u2715"; gates[k].querySelector(".why").textContent = sc.why;
+            dot.className = "pdot no"; for (let j = k+1; j < 4; j++) gates[j].classList.add("skip");
+          } else { gates[k].classList.add("ok"); gates[k].querySelector("i").textContent = "\u2713"; }
+        });
+      }
+      const tr = sc.stop > 0 ? t0 + (sc.stop - 1)*G + G*0.7 + 250 : t0 + 3*G;
+      if (sc.stop < 0) at(tr, () => moveDot(gates[3]));
+      const tf = sc.stop < 0 ? tr + 450 : tr;
+      at(tf, () => {
+        if (sc.stop < 0) gates[3].classList.add("ok");
+        dot.style.opacity = "0";
+        $("banktxt").textContent = sc.bank.t;
+        if (sc.stop > 0) flag(sc);
+        stamp(sc.stamp); notif(sc.nt);
+      });
+      end = tf + 300;
+    }
+  }
+  if (onEnd) at(end, onEnd);
+  return end;
+}
+
+const DWELL = 2600;
+function segState(i, dur){
+  [...$("segs").children].forEach((b,j) => { const f = b.querySelector("b"); f.style.transition = "none"; f.style.width = j < i ? "100%" : "0"; });
+  if (i < 0) return;
+  const f = $("segs").children[i].querySelector("b"); void f.offsetWidth;
+  if (reduce || !playing) { f.style.width = "100%"; return; }
+  f.style.transition = `width ${dur}ms linear`; f.style.width = "100%";
+}
+function setPlayBtn(){ $("play").textContent = playing ? "Pause" : "Play"; }
+function scene(i, keep){
+  cur = i; single = false;
+  [...$("moves").children].forEach(b => b.setAttribute("aria-pressed","false"));
+  const runEnd = play(SC[i], i, () => {
+    if (!playing) return;
+    if (i >= SC.length - 1) { playing = false; setPlayBtn(); return; }
+    timers.push(setTimeout(() => scene(i + 1, true), reduce ? 6000 : DWELL));
+  }, keep);
+  segState(i, runEnd + DWELL);
+}
+function start(i){ playing = true; setPlayBtn(); scene(i, false); }
+function pause(){ playing = false; clearAll(); setPlayBtn(); segState(cur, 0); }
+$("play").onclick = () => { if (playing) pause(); else start(cur >= SC.length - 1 ? 0 : cur); };
+$("replay").onclick = () => { if (single && lastMove !== null) { document.querySelector(`#moves [data-m="${lastMove}"]`).click(); } else start(cur); };
+$("segs").onclick = e => { const b = e.target.closest("button"); if (b) start(+b.dataset.i); };
+$("moves").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const m = MOVES[+b.dataset.m];
+  playing = false; setPlayBtn();
+  if (typeof m.sc === "number") { cur = m.sc; play(SC[m.sc], m.sc); segState(m.sc, 0); }
+  else { play(m.sc, -1); segState(-1, 0); }
+  single = true; lastMove = b.dataset.m;
+  [...$("moves").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  const st = $("stage").getBoundingClientRect(); if (st.top < -80) $("stage").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
+};
+play(SC[0], 0); segState(0, 0);
+let autostarted = false;
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !autostarted) { autostarted = true; start(0); } }), {threshold:.3}).observe($("stage"));
+const hm = /^#s([1-7])$/.exec(location.hash); if (hm) { autostarted = true; start(+hm[1] - 1); }
+const hv = /^#v([1-7])$/.exec(location.hash); if (hv) { autostarted = true; cur = +hv[1] - 1; play(SC[cur], cur); segState(cur, 0); }
+
+/* ================= workflow inspector ================= */
+const INS = [
+ {t:"Cart unchanged?", prod:"Rakesh cart signature", d:"Before paying, the agent signs a fingerprint of the exact cart: store, items, prices and total. Rakesh recomputes it. If anything changed, the payment stops.", rules:[["","Stops items swapped after signing"],["","Stops prices changed after signing"],["","Runs before the other two checks"]]},
+ {t:"Allowed to spend?", prod:"Agent Visa, open source", d:"Checks the agent's pass, a permission you signed. A yes puts a hold on the money. Three wrong tries in a row freeze the pass.", rules:[["R1","Issued by you"],["R2","Signed with your agent's own key"],["R3","Fresh, never reused"],["R4","Not frozen"],["R5","Still in date"],["R6","Right store and action"],["R7","Within budget"]]},
+ {t:"What you asked for?", prod:"Mandate Guard", d:"Compares the cart with the rules you approved, line by line. This is the check that catches a hidden fee that's still under budget.", rules:[["R1","Right store"],["R2","Exact item"],["R5","Total matches the items"],["+","Price caps and time window"]]}
+];
+function inspect(k){
+  const x = INS[k];
+  document.querySelectorAll(".fstep.chk").forEach(s => s.setAttribute("aria-selected", String(+s.dataset.k === k)));
+  $("inspect").innerHTML = `<div><h3>Check ${k+1}: ${E(x.t)}</h3><p class="prod">${E(x.prod)}</p><p class="d">${E(x.d)}</p></div><ul>${x.rules.map(([a,b]) => `<li><b class="${a ? "" : "tk"}">${E(a || "\u2713")}</b><span>${E(b)}</span></li>`).join("")}</ul>`;
+}
+document.querySelectorAll(".fstep.chk").forEach(s => s.addEventListener("click", () => inspect(+s.dataset.k)));
+inspect(0);
+
+/* ================= chain ================= */
+const entries = [
+ {n:1, ev:"Rules approved", amt:""},
+ {n:2, ev:"Blocked: hidden fee", amt:"112.99"},
+ {n:3, ev:"Bought the shoes", amt:"98.00"},
+ {n:4, ev:"Blocked: second pair", amt:"98.00"}
+];
+const LINK = '<svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="1" width="8" height="9" rx="4"/><rect x="5" y="12" width="8" height="9" rx="4"/></svg>';
+const BROKEN = '<svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8V5a4 4 0 018 0v3M5 14v3a4 4 0 008 0v-3M3 11h3M12 11h3"/></svg>';
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2,"0")).join("");
+const body = (e, prev) => prev + JSON.stringify({n:e.n, event:e.ev, amount:e.amt});
+let sealed = [], edit = "98.00";
+async function seal(){ let prev = "0".repeat(64); sealed = []; for (const e of entries) { prev = await hex(body(e, prev)); sealed.push(prev); } }
+async function check(){
+  const L = $("ledger");
+  if (!sealed.length) { L.innerHTML = `<div class="verdict bad">This browser can't run SHA-256 here.</div>`; return; }
+  let brokenAt = 0; const rows = [];
+  for (let i = 0; i < entries.length; i++) {
+    const e = i === 2 ? {...entries[i], amt: edit} : entries[i];
+    const h = await hex(body(e, i ? sealed[i-1] : "0".repeat(64)));
+    if (h !== sealed[i] && !brokenAt) brokenAt = i + 1;
+    rows.push({e, h});
+  }
+  L.innerHTML = rows.map(({e, h}, i) => {
+    const bad = brokenAt && i + 1 >= brokenAt;
+    const amt = i === 2 ? `<label class="amt2">$<input id="amt3" inputmode="decimal" value="${E(edit)}" aria-label="Amount in record 3"></label>` : `<span class="amt2">${e.amt ? "$" + E(e.amt) : ""}</span>`;
+    const hl = !brokenAt || i + 1 < brokenAt ? `seal <b>${h.slice(0,16)}</b> matches`
+      : i + 1 === brokenAt ? `seal <b>${h.slice(0,16)}</b> doesn't match`
+      : `<b>broken link</b> to record ${i}`;
+    const link = i ? `<div class="link${brokenAt && i + 1 === brokenAt + 1 ? " broken" : ""}">${brokenAt && i + 1 === brokenAt + 1 ? BROKEN : LINK}</div>` : "";
+    return link + `<div class="blk${bad ? " bad" : ""}"><span class="ev">${e.n}. ${E(e.ev)}</span>${amt}<span class="h">${hl}</span></div>`;
+  }).join("") + (brokenAt
+    ? `<div class="verdict bad">Edit detected <span>Record ${brokenAt} was changed after it was sealed.</span></div>`
+    : `<div class="verdict">Valid <span>Every seal matches.</span></div>`);
+  const inp = $("amt3");
+  inp.addEventListener("change", () => { edit = inp.value.trim().replace(/^\$/, ""); check(); });
+  inp.addEventListener("keydown", ev => { if (ev.key === "Enter") inp.blur(); });
+}
+$("cent").onclick = () => { edit = "97.99"; check(); };
+$("undo").onclick = () => { edit = "98.00"; check(); };
+(async () => { try { if (crypto.subtle) await seal(); } catch (_) {} check(); })();
+}
+</script>
+</body>
+</html>
